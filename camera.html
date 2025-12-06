@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera Photo Capture - JSW</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeInDown 0.6s ease;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      color: #333;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    video,
+    canvas {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #dc2626;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+
+    .alert-info {
+      background: #dbeafe;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Photo Gallery Styles */
+    .photo-counter {
+      text-align: center;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 16px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .photo-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+      animation: photoAppear 0.3s ease;
+    }
+
+    .photo-item:hover {
+      transform: scale(1.05);
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(220, 38, 38, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .photo-delete:hover {
+      background: rgba(185, 28, 28, 1);
+      transform: scale(1.1);
+    }
+
+    .photo-number {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes photoAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .camera-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>📸 Camera Photo Capture</h1>
+      <p class="subtitle">Capture multiple photos - Perfect for batch processing</p>
+    </header>
+
+    <div class="card">
+      <!-- Alert Messages -->
+      <div id="alertBox" class="hidden"></div>
+
+      <!-- Photo Counter -->
+      <div id="photoCounter" class="photo-counter hidden">
+        📷 <span id="photoCount">0</span> Photo(s) Captured
+      </div>
+
+      <!-- Photo Gallery -->
+      <div id="gallerySection" class="hidden">
+        <div id="photoGallery" class="gallery-grid"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="shareAllBtn" onclick="shareAllPhotos()" style="display: none;">
+            📤 Share All
+          </button>
+          <button class="btn btn-primary" onclick="downloadAllPhotos()">
+            💾 Download All
+          </button>
+        </div>
+        <button class="btn btn-success" onclick="captureAnother()">
+          ➕ Capture Another Photo
+        </button>
+      </div>
+
+      <!-- Camera Section -->
+      <div id="cameraSection">
+        <video id="camera" autoplay playsinline></video>
+        <button class="btn btn-primary" onclick="capturePhoto()">
+          📷 Capture Photo
+        </button>
+      </div>
+
+      <!-- Preview Section -->
+      <div id="previewSection" class="hidden">
+        <canvas id="preview"></canvas>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="retake()">
+            🔄 Retake
+          </button>
+          <button class="btn btn-success" onclick="saveAndCaptureAnother()">
+            ✅ Save & Capture More
+          </button>
+        </div>
+        <button class="btn btn-primary" onclick="saveAndFinish()">
+          💾 Save & Finish
+        </button>
+      </div>
+
+
+    </div>
+  </div>
+
+  <script>
+    let stream, video = camera, canvas = preview, ctx = canvas.getContext("2d");
+    let capturedPhotos = []; // Array to store all captured photos
+
+    // Show alert message
+    function showAlert(message, type = 'info') {
+      const alertBox = document.getElementById('alertBox');
+      alertBox.className = `alert alert-${type}`;
+      alertBox.textContent = message;
+      alertBox.classList.remove('hidden');
+
+      setTimeout(() => {
+        alertBox.classList.add('hidden');
+      }, 5000);
+    }
+
+    // Start camera
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" }
+        });
+        video.srcObject = stream;
+        showAlert('Camera ready! Position and capture.', 'success');
+      } catch (error) {
+        showAlert('Camera access denied. Please allow camera permissions.', 'error');
+        console.error('Camera error:', error);
+      }
+    }
+
+    // Check if Web Share API is supported
+    function checkShareSupport() {
+      if (navigator.share && navigator.canShare) {
+        document.getElementById('shareAllBtn').style.display = 'block';
+      }
+    }
+
+    // Capture photo
+    function capturePhoto() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0);
+
+      cameraSection.classList.add('hidden');
+      previewSection.classList.remove('hidden');
+      // Don't stop the stream - keep it running for next capture
+
+      showAlert('Photo captured! Save or retake.', 'info');
+    }
+
+    // Retake current photo
+    function retake() {
+      previewSection.classList.add('hidden');
+      cameraSection.classList.remove('hidden');
+      // Camera stream is still running, no need to restart
+    }
+
+    // Save current photo and capture another
+    function saveAndCaptureAnother() {
+      saveCurrentPhoto();
+
+      // Reset preview and show camera (stream still running)
+      previewSection.classList.add('hidden');
+      cameraSection.classList.remove('hidden');
+      // No need to restart camera - stream is still active
+
+      showAlert(`Photo ${capturedPhotos.length} saved! Ready for next capture.`, 'success');
+    }
+
+    // Save current photo and finish
+    function saveAndFinish() {
+      saveCurrentPhoto();
+
+      // Stop camera stream when done capturing
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+
+      // Hide preview and show gallery
+      previewSection.classList.add('hidden');
+      showGallery();
+
+      showAlert('All photos saved! You can download or share them.', 'success');
+    }
+
+    // Save the current photo to the array
+    function saveCurrentPhoto() {
+      canvas.toBlob((blob) => {
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+        const photoData = {
+          id: Date.now() + Math.random(),
+          blob: blob,
+          url: URL.createObjectURL(blob),
+          timestamp: timestamp,
+          filename: `photo_${capturedPhotos.length + 1}_${timestamp}.jpg`
+        };
+
+        capturedPhotos.push(photoData);
+        updatePhotoCounter();
+        checkShareSupport();
+      }, 'image/jpeg', 0.95);
+    }
+
+    // Update photo counter
+    function updatePhotoCounter() {
+      const counter = document.getElementById('photoCounter');
+      const count = document.getElementById('photoCount');
+      count.textContent = capturedPhotos.length;
+
+      if (capturedPhotos.length > 0) {
+        counter.classList.remove('hidden');
+      } else {
+        counter.classList.add('hidden');
+      }
+    }
+
+    // Show gallery
+    function showGallery() {
+      const gallery = document.getElementById('photoGallery');
+      const gallerySection = document.getElementById('gallerySection');
+
+      // Clear existing gallery
+      gallery.innerHTML = '';
+
+      // Add each photo to gallery
+      capturedPhotos.forEach((photo, index) => {
+        const photoItem = document.createElement('div');
+        photoItem.className = 'photo-item';
+
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = `Photo ${index + 1}`;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'photo-delete';
+        deleteBtn.innerHTML = '×';
+        deleteBtn.onclick = () => deletePhoto(photo.id);
+
+        const photoNumber = document.createElement('div');
+        photoNumber.className = 'photo-number';
+        photoNumber.textContent = `#${index + 1}`;
+
+        photoItem.appendChild(img);
+        photoItem.appendChild(deleteBtn);
+        photoItem.appendChild(photoNumber);
+        gallery.appendChild(photoItem);
+      });
+
+      gallerySection.classList.remove('hidden');
+    }
+
+    // Delete a photo
+    function deletePhoto(photoId) {
+      const photoIndex = capturedPhotos.findIndex(p => p.id === photoId);
+
+      if (photoIndex !== -1) {
+        // Revoke object URL to free memory
+        URL.revokeObjectURL(capturedPhotos[photoIndex].url);
+
+        // Remove from array
+        capturedPhotos.splice(photoIndex, 1);
+
+        // Update UI
+        updatePhotoCounter();
+
+        if (capturedPhotos.length > 0) {
+          showGallery();
+          showAlert('Photo deleted successfully!', 'success');
+        } else {
+          // No photos left, hide gallery and show camera
+          document.getElementById('gallerySection').classList.add('hidden');
+          cameraSection.classList.remove('hidden');
+          startCamera();
+          showAlert('All photos deleted. Ready to capture new photos.', 'info');
+        }
+      }
+    }
+
+    // Capture another photo from gallery view
+    function captureAnother() {
+      document.getElementById('gallerySection').classList.add('hidden');
+      cameraSection.classList.remove('hidden');
+      startCamera();
+    }
+
+    // Download all photos
+    function downloadAllPhotos() {
+      if (capturedPhotos.length === 0) {
+        showAlert('No photos to download!', 'error');
+        return;
+      }
+
+      showAlert(`Downloading ${capturedPhotos.length} photo(s)...`, 'info');
+
+      capturedPhotos.forEach((photo, index) => {
+        setTimeout(() => {
+          const link = document.createElement('a');
+          link.href = photo.url;
+          link.download = photo.filename;
+          link.click();
+        }, index * 300); // Stagger downloads by 300ms
+      });
+
+      setTimeout(() => {
+        showAlert(`${capturedPhotos.length} photo(s) downloaded successfully!`, 'success');
+      }, capturedPhotos.length * 300 + 500);
+    }
+
+    // Share all photos using Web Share API
+    async function shareAllPhotos() {
+      if (capturedPhotos.length === 0) {
+        showAlert('No photos to share!', 'error');
+        return;
+      }
+
+      const shareBtn = document.getElementById('shareAllBtn');
+      shareBtn.disabled = true;
+      shareBtn.innerHTML = '📤 Sharing...';
+
+      try {
+        const files = capturedPhotos.map(photo =>
+          new File([photo.blob], photo.filename, { type: 'image/jpeg' })
+        );
+
+        if (navigator.canShare && navigator.canShare({ files: files })) {
+          try {
+            await navigator.share({
+              files: files,
+              title: 'Photo Captures',
+              text: `Sharing ${capturedPhotos.length} photo(s)`
+            });
+
+            shareBtn.disabled = false;
+            shareBtn.innerHTML = '✅ Shared';
+            showAlert(`${capturedPhotos.length} photo(s) shared successfully!`, 'success');
+
+            setTimeout(() => {
+              shareBtn.innerHTML = '📤 Share All';
+            }, 2000);
+          } catch (error) {
+            if (error.name !== 'AbortError') {
+              showAlert('Share cancelled', 'info');
+            }
+            shareBtn.disabled = false;
+            shareBtn.innerHTML = '📤 Share All';
+          }
+        } else {
+          showAlert('Sharing not supported on this device', 'error');
+          shareBtn.disabled = false;
+          shareBtn.innerHTML = '📤 Share All';
+        }
+      } catch (error) {
+        showAlert('Failed to share photos', 'error');
+        shareBtn.disabled = false;
+        shareBtn.innerHTML = '📤 Share All';
+        console.error('Share error:', error);
+      }
+    }
+
+    // Initialize
+    startCamera();
+  </script>
+</body>
+
+</html>
